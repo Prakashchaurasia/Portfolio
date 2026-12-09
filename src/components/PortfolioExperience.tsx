@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import type { CodingStatsSnapshot, PortfolioData } from "@/lib/supabase/types";
 import { About } from "@/sections/about";
@@ -20,17 +21,18 @@ interface PortfolioExperienceProps {
 
 export function PortfolioExperience({ data }: PortfolioExperienceProps) {
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [codingStats, setCodingStats] = useState<CodingStatsSnapshot>(
     data.codingStats
   );
 
   useEffect(() => {
     let active = true;
-    fetch("/api/coding-stats")
+    fetch("/api/coding-stats", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((fresh: CodingStatsSnapshot | null) => {
         if (active && fresh && typeof fresh.leetcode_solved === "number") {
-          setCodingStats(fresh);
+          setCodingStats((prev) => ({ ...prev, ...fresh }));
         }
       })
       .catch(() => {
@@ -47,6 +49,7 @@ export function PortfolioExperience({ data }: PortfolioExperienceProps) {
         monogram={data.profile.monogram}
         fullName={data.profile.full_name}
         onOpenContact={() => setContactModalOpen(true)}
+        onOpenCommandPalette={() => setCommandPaletteOpen(true)}
       />
 
       <main>
@@ -73,6 +76,14 @@ export function PortfolioExperience({ data }: PortfolioExperienceProps) {
         isModalOpen={contactModalOpen}
         onOpenModal={() => setContactModalOpen(true)}
         onCloseModal={() => setContactModalOpen(false)}
+      />
+
+      <CommandPalette
+        profile={data.profile}
+        codingStats={codingStats}
+        isOpen={commandPaletteOpen}
+        onOpen={() => setCommandPaletteOpen(true)}
+        onClose={() => setCommandPaletteOpen(false)}
       />
     </SmoothScroll>
   );

@@ -1,4 +1,88 @@
-import type { CodingStatsSnapshot, PortfolioData } from "./types";
+import type {
+  CodingStatsSnapshot,
+  PortfolioData,
+  ProjectDeepDive,
+} from "./types";
+
+const CODEMEDIC_DEEP_DIVE: ProjectDeepDive = {
+  badge: "AI-Powered DSA Mentor · Flagship Engineering Build",
+  problem_vision:
+    "Students practicing Data Structures & Algorithms frequently get stuck in inefficient brute-force loops or memorize solutions without understanding why their logic fails time constraints or which underlying pattern needs reinforcement. CodeMedic acts as a personal algorithmic mentor that inspects user logic, diagnoses conceptual gaps, and guides mastery step-by-step.",
+  architecture_summary:
+    "A React.js + Vite frontend editor captures user code drafts, problem constraints, and topic tags. Requests flow through structured Gemini API diagnostic pipelines that classify brute-force anti-patterns, compute Time/Space complexity, and generate progressive hints or MCQ drills—while Supabase Auth and PostgreSQL persist submission history, weak-topic analytics, and daily revision queues.",
+  tech_stack: ["REACT.JS", "VITE", "SUPABASE", "POSTGRESQL", "GEMINI API"],
+  features: [
+    "Flawed problem-solving approach & logic gap diagnosis",
+    "Automatic detection of unnecessary brute-force nested loops",
+    "Real-time Time & Space complexity breakdown (e.g., O(N²) → O(N))",
+    "Optimal algorithmic pattern & data structure recommendations",
+    "Progressive on-demand hints without spoiling the full code",
+    "Topic-wise weak-area tracking across DP, Graphs, Trees & Greedy",
+    "Difficulty mastery benchmarking (143 Easy · 355 Medium · 103 Hard)",
+    "Targeted MCQ concept revision quizzes tailored to weak patterns",
+    "Persistent code submission & iteration history per problem",
+    "Side-by-side Before vs. After complexity comparison insights",
+    "Edge-case & constraint stress-check guidance before submission",
+    "Personalized spaced-repetition revision queue backed by PostgreSQL",
+  ],
+  my_role_takeaways: [
+    "Architected the interactive React.js + Vite diagnostic workspace and code comparison views.",
+    "Designed deterministic Gemini API prompt schemas for consistent complexity & hint extraction.",
+    "Modeled Supabase PostgreSQL tables for per-topic weakness scoring and submission history.",
+    "Applied competitive programming domain knowledge (600+ LeetCode solved) to mirror how strong problem solvers debug.",
+  ],
+  github_url: "https://github.com/Prakashchaurasia/CodeMedic",
+  live_url: "",
+};
+
+const HEALTHOS_DEEP_DIVE: ProjectDeepDive = {
+  badge: "SRCAS National Top 100 Finalist (1,000+ Teams)",
+  problem_vision:
+    "During medical emergencies, fragmented coordination between patients, ambulance fleets, and hospitals costs critical minutes—while families and dispatchers lack real-time visibility into ICU beds, ventilators, and oxygen availability. HealthOS unifies emergency SOS response with live hospital resource telemetry and AI clinical support.",
+  architecture_summary:
+    "A unified React.js command interface connects via REST APIs to a Python FastAPI backend handling SOS dispatch routing, resource reservations, and authority audit verification. Supabase PostgreSQL powers live ICU, ventilator, and oxygen telemetry plus Electronic Health Records (EHR), while Gemini AI synthesizes clinical triage briefs for responders.",
+  tech_stack: ["REACT.JS", "FASTAPI", "SUPABASE", "POSTGRESQL", "GEMINI AI"],
+  features: [
+    "One-tap Emergency SOS trigger with live location & severity routing",
+    "Real-time ambulance tracking and hospital arrival ETA telemetry",
+    "Live ICU bed availability & ward occupancy dashboard",
+    "Ventilator allocation & standby readiness monitoring",
+    "Hospital oxygen reserve & tank pressure telemetry alerts",
+    "Centralized Electronic Health Records (EHR) patient timeline",
+    "Gemini AI clinical triage & symptom summary assistant",
+    "Authority audit verification logs ensuring hospital resource accuracy",
+    "Role-separated workflows for citizens, paramedics, and hospital admins",
+  ],
+  my_role_takeaways: [
+    "Built the real-time React.js hospital telemetry and emergency SOS coordination dashboards.",
+    "Integrated FastAPI backend services with Supabase PostgreSQL live resource state updates.",
+    "Designed the authority audit verification workflow to prevent stale ICU/oxygen reporting.",
+    "Selected in the Top 100 out of 1,000+ teams and presented live at SRCAS Coimbatore (Team T064).",
+  ],
+  github_url: "https://github.com/Prakashchaurasia",
+  live_url: "",
+};
+
+const FUTURE_SELF_DEEP_DIVE: ProjectDeepDive = {
+  badge: "Hackfest 2.0 Collaborative Team Build",
+  problem_vision:
+    "Students and early-career engineers often set ambitious multi-year goals without a structured feedback loop connecting daily coding habits to long-term milestones. Future Self bridges long-horizon planning with intelligent daily execution workflows.",
+  architecture_summary:
+    "Built with a modular React.js frontend wired to Node.js REST APIs and relational storage, integrating AI-guided reflection prompts and collaborative sprint check-ins shipped under Hackfest 2.0 time constraints.",
+  tech_stack: ["REACT.JS", "NODE.JS", "REST APIS", "POSTGRESQL", "AI INTEGRATION"],
+  features: [
+    "Long-horizon goal breakdown into weekly engineering milestones",
+    "AI-guided reflection prompts & habit consistency check-ins",
+    "Collaborative peer accountability & hackathon team workflows",
+    "Visual progress timeline tracking growth over semesters",
+  ],
+  my_role_takeaways: [
+    "Led rapid frontend UI architecture and interactive workflow state management during Hackfest 2.0.",
+    "Collaborated with team members to scope, integrate, and demo an end-to-end build within the hackathon sprint.",
+  ],
+  github_url: "https://github.com/Prakashchaurasia",
+  live_url: "",
+};
 
 export const DEFAULT_CODING_STATS: CodingStatsSnapshot = {
   id: 1,
@@ -66,7 +150,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     contact_headline: "Have an idea? Let's build it calmly.",
     contact_subtext:
       "Open to software engineering internships, hackathon collaborations, AI product builds, and full-stack engineering roles.",
-    contact_email: "prakash@example.com",
+    contact_email: "prakash953449@gmail.com",
     social_links: {
       github: "https://github.com/Prakashchaurasia",
       leetcode: "https://leetcode.com/u/Prakash30012006/",
@@ -113,6 +197,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       client_name: "Personal Flagship",
       year: "2026",
       impact_metric: "AI Logic & Complexity Mentor",
+      deep_dive: CODEMEDIC_DEEP_DIVE,
       display_order: 1,
     },
     {
@@ -127,6 +212,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       client_name: "SRCAS National Finalist",
       year: "2026",
       impact_metric: "Top 100 / 1,000+ Teams",
+      deep_dive: HEALTHOS_DEEP_DIVE,
       display_order: 2,
     },
     {
@@ -141,6 +227,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       client_name: "Hackfest 2.0",
       year: "2025",
       impact_metric: "Collaborative Build",
+      deep_dive: FUTURE_SELF_DEEP_DIVE,
       display_order: 3,
     },
   ],
@@ -156,6 +243,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       live_url: "",
       preview_type: "pipeline",
       preview_image_url: null,
+      deep_dive: CODEMEDIC_DEEP_DIVE,
       display_order: 1,
     },
     {
@@ -169,6 +257,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       live_url: "",
       preview_type: "telemetry",
       preview_image_url: null,
+      deep_dive: HEALTHOS_DEEP_DIVE,
       display_order: 2,
     },
   ],

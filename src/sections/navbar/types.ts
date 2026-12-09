@@ -8,4 +8,5 @@ export interface NavbarProps {
   monogram: string;
   fullName: string;
   onOpenContact?: () => void;
+  onOpenCommandPalette?: () => void;
 }

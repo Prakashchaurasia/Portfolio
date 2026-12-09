@@ -1,13 +1,44 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import {
+  ProjectShowcaseModal,
+  type ProjectShowcasePayload,
+} from "@/components/ui/ProjectShowcaseModal";
+import type { SelectedWorkItem } from "@/lib/supabase/types";
 import type { SelectedWorkProps } from "./types";
+
+function toShowcasePayload(item: SelectedWorkItem): ProjectShowcasePayload {
+  const fallbackDive = {
+    badge: item.impact_metric || item.client_name || item.category,
+    problem_vision: item.description,
+    architecture_summary: `Designed and shipped ${item.title} (${item.year}) with modular frontend architecture and reliable backend persistence.`,
+    tech_stack: [item.category.toUpperCase()],
+    features: [item.description],
+    my_role_takeaways: [
+      `Owned end-to-end engineering and UI delivery for ${item.title}.`,
+    ],
+    github_url: item.case_study_url?.startsWith("http")
+      ? item.case_study_url
+      : undefined,
+    live_url: "",
+  };
+
+  return {
+    title: item.title,
+    category: item.category,
+    summary: item.description,
+    deepDive: item.deep_dive ?? fallbackDive,
+  };
+}
 
 export function SelectedWork({ items }: SelectedWorkProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [modalProject, setModalProject] =
+    useState<ProjectShowcasePayload | null>(null);
 
   if (!items || items.length === 0) return null;
 
@@ -68,7 +99,7 @@ export function SelectedWork({ items }: SelectedWorkProps) {
 
       {/* 3D Perspective Horizontal Carousel */}
       <div
-        className="relative mx-auto mt-14 h-[410px] sm:h-[460px] max-w-7xl px-4"
+        className="relative mx-auto mt-14 h-[430px] sm:h-[480px] max-w-7xl px-4"
         style={{ perspective: "1400px" }}
       >
         <div className="relative flex h-full w-full items-center justify-center">
@@ -82,7 +113,13 @@ export function SelectedWork({ items }: SelectedWorkProps) {
             return (
               <motion.article
                 key={item.id}
-                onClick={() => setActiveIndex(index)}
+                onClick={() => {
+                  if (isCenter) {
+                    setModalProject(toShowcasePayload(item));
+                  } else {
+                    setActiveIndex(index);
+                  }
+                }}
                 animate={{
                   x: offset * 340,
                   scale: isCenter ? 1 : 0.84,
@@ -93,7 +130,7 @@ export function SelectedWork({ items }: SelectedWorkProps) {
                 transition={{ type: "spring", stiffness: 240, damping: 28 }}
                 className={`absolute w-[90vw] max-w-[600px] cursor-pointer overflow-hidden rounded-[2rem] border p-6 sm:p-8 transition-colors ${
                   isCenter
-                    ? "border-[#A8C5FF]/35 bg-[#0C1429] shadow-[0_32px_90px_rgba(29,91,255,0.26)]"
+                    ? "border-[#A8C5FF]/35 bg-[#0C1429] shadow-[0_32px_90px_rgba(29,91,255,0.26)] hover:border-[#1D5BFF]"
                     : "border-[#A8C5FF]/15 bg-[#0A1124]"
                 }`}
                 style={{ transformStyle: "preserve-3d" }}
@@ -174,25 +211,39 @@ export function SelectedWork({ items }: SelectedWorkProps) {
                   {item.description}
                 </p>
 
-                <div className="mt-5 flex items-center justify-between">
-                  <a
-                    href={item.case_study_url || "#projects"}
-                    target={
-                      item.case_study_url?.startsWith("http")
-                        ? "_blank"
-                        : undefined
-                    }
-                    rel={
-                      item.case_study_url?.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#A8C5FF] transition hover:text-[#F5F5F0]"
-                  >
-                    <span>LIVE CASE STUDY</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setModalProject(toShowcasePayload(item));
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#1D5BFF] px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white transition hover:bg-[#3770FF]"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>3D Case Study</span>
+                    </button>
+
+                    <a
+                      href={item.case_study_url || "#projects"}
+                      target={
+                        item.case_study_url?.startsWith("http")
+                          ? "_blank"
+                          : undefined
+                      }
+                      rel={
+                        item.case_study_url?.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider text-[#A8C5FF] transition hover:text-[#F5F5F0]"
+                    >
+                      <span>LIVE CASE STUDY</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
 
                   <span className="font-mono text-xs text-[#F5F5F0]/40">
                     0{index + 1} / 0{total}
@@ -222,6 +273,11 @@ export function SelectedWork({ items }: SelectedWorkProps) {
       </div>
 
       <p className="sr-only">Active project: {activeItem.title}</p>
+
+      <ProjectShowcaseModal
+        project={modalProject}
+        onClose={() => setModalProject(null)}
+      />
     </section>
   );
 }

@@ -22,7 +22,11 @@ export function StatsArch({
   const archRadius = useTransform(scrollYProgress, [0.22, 0.68], [260, 0]);
   const metricsOpacity = useTransform(scrollYProgress, [0.15, 0.45], [1, 0]);
   const creamRevealOpacity = useTransform(scrollYProgress, [0.64, 0.92], [0, 1]);
-  const portalContentOpacity = useTransform(scrollYProgress, [0.15, 0.62, 0.8], [1, 1, 0]);
+  const portalContentOpacity = useTransform(
+    scrollYProgress,
+    [0.15, 0.62, 0.8],
+    [1, 1, 0]
+  );
 
   const topStats = stats.slice(0, 3).map((metric) => {
     const labelLower = metric.label.toLowerCase();

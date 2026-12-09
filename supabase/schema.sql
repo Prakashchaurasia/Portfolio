@@ -77,7 +77,7 @@ create table if not exists public.profile_settings (
   ]'::jsonb,
   contact_headline text not null default 'Have an idea? Let''s build it calmly.',
   contact_subtext text not null default 'Open to software engineering internships, hackathon collaborations, AI product builds, and full-stack engineering roles.',
-  contact_email text not null default 'prakash@example.com',
+  contact_email text not null default 'prakash953449@gmail.com',
   social_links jsonb not null default '{
     "github": "https://github.com/Prakashchaurasia",
     "leetcode": "https://leetcode.com/u/Prakash30012006/",
@@ -116,6 +116,7 @@ create table if not exists public.selected_work (
   client_name text not null default '',
   year text not null default '2026',
   impact_metric text not null default '',
+  deep_dive jsonb,
   display_order integer not null default 0,
   created_at timestamptz not null default now()
 );
@@ -133,6 +134,7 @@ create table if not exists public.featured_projects (
   live_url text not null default '',
   preview_type text not null default 'heatmap' check (preview_type in ('heatmap', 'telemetry', 'pipeline', 'image')),
   preview_image_url text,
+  deep_dive jsonb,
   display_order integer not null default 0,
   created_at timestamptz not null default now()
 );

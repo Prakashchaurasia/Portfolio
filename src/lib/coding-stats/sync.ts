@@ -12,28 +12,27 @@ export interface CodingHandlesInput {
   gfg_handle?: string;
 }
 
-const REQUEST_HEADERS = {
-  "User-Agent":
-    "Mozilla/5.0 (compatible; PortfolioStatsBot/1.0; +https://vercel.app)",
-  Accept: "application/json, text/html",
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const BASE_HEADERS = {
+  "User-Agent": BROWSER_USER_AGENT,
+  Accept: "application/json, text/html, */*",
+  "Accept-Language": "en-US,en;q=0.9",
 };
 
-function buildFetchInit(forceFresh: boolean): RequestInit {
-  if (forceFresh) {
-    return {
-      cache: "no-store",
-      signal: AbortSignal.timeout(6500),
-      headers: REQUEST_HEADERS,
-    };
-  }
+function createNoStoreInit(extraHeaders?: Record<string, string>): RequestInit {
   return {
-    next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(6500),
-    headers: REQUEST_HEADERS,
+    cache: "no-store",
+    signal: AbortSignal.timeout(7000),
+    headers: {
+      ...BASE_HEADERS,
+      ...(extraHeaders ?? {}),
+    },
   };
 }
 
-async function fetchLeetCodeStats(handle: string, forceFresh: boolean) {
+async function fetchLeetCodeStats(handle: string) {
   const query = `
     query userCodingStats($username: String!) {
       matchedUser(username: $username) {
@@ -45,22 +44,23 @@ async function fetchLeetCodeStats(handle: string, forceFresh: boolean) {
         }
         userCalendar {
           streak
+          totalActiveDays
         }
       }
       userContestRanking(username: $username) {
         rating
+        globalRanking
       }
     }
   `;
 
   const res = await fetch("https://leetcode.com/graphql", {
-    ...buildFetchInit(forceFresh),
-    method: "POST",
-    headers: {
-      ...REQUEST_HEADERS,
+    ...createNoStoreInit({
       "Content-Type": "application/json",
       Referer: "https://leetcode.com",
-    },
+      Origin: "https://leetcode.com",
+    }),
+    method: "POST",
     body: JSON.stringify({
       query,
       variables: { username: handle },
@@ -77,9 +77,9 @@ async function fetchLeetCodeStats(handle: string, forceFresh: boolean) {
         submitStatsGlobal?: {
           acSubmissionNum?: { difficulty: string; count: number }[];
         };
-        userCalendar?: { streak?: number };
+        userCalendar?: { streak?: number; totalActiveDays?: number };
       };
-      userContestRanking?: { rating?: number } | null;
+      userContestRanking?: { rating?: number; globalRanking?: number } | null;
     };
   };
 
@@ -98,25 +98,28 @@ async function fetchLeetCodeStats(handle: string, forceFresh: boolean) {
     leetcode_medium: getCount("Medium"),
     leetcode_hard: getCount("Hard"),
     leetcode_rating: Math.round(json.data?.userContestRanking?.rating ?? 0),
-    leetcode_streak: user.userCalendar?.streak ?? 0,
+    leetcode_streak:
+      user.userCalendar?.streak || user.userCalendar?.totalActiveDays || 0,
   };
 }
 
-async function fetchCodeforcesStats(handle: string, forceFresh: boolean) {
+async function fetchCodeforcesStats(handle: string) {
   const encoded = encodeURIComponent(handle);
   const [infoRes, statusRes] = await Promise.all([
     fetch(
       `https://codeforces.com/api/user.info?handles=${encoded}`,
-      buildFetchInit(forceFresh)
+      createNoStoreInit()
     ),
     fetch(
       `https://codeforces.com/api/user.status?handle=${encoded}`,
-      buildFetchInit(forceFresh)
+      createNoStoreInit()
     ),
   ]);
 
   if (!infoRes.ok || !statusRes.ok) {
-    throw new Error("Codeforces API unavailable");
+    throw new Error(
+      `Codeforces HTTP ${infoRes.status}/${statusRes.status}`
+    );
   }
 
   const infoJson = (await infoRes.json()) as {
@@ -156,17 +159,17 @@ async function fetchCodeforcesStats(handle: string, forceFresh: boolean) {
   };
 }
 
-async function fetchCodeChefStats(handle: string, forceFresh: boolean) {
+async function fetchCodeChefStats(handle: string) {
   const res = await fetch(
     `https://www.codechef.com/users/${encodeURIComponent(handle)}`,
-    buildFetchInit(forceFresh)
+    createNoStoreInit({ Referer: "https://www.codechef.com/" })
   );
   if (!res.ok) {
     throw new Error(`CodeChef HTTP ${res.status}`);
   }
 
   const html = await res.text();
-  const ratingMatch = html.match(/class="rating-number"[^>]*>(\d+)/i);
+  const ratingMatch = html.match(/class="rating-number"[^>]*>\s*(\d+)/i);
   const solvedMatch =
     html.match(/Total Problems Solved:\s*(\d+)/i) ??
     html.match(/Fully Solved\s*\((\d+)\)/i);
@@ -174,7 +177,7 @@ async function fetchCodeChefStats(handle: string, forceFresh: boolean) {
 
   let starCount = 0;
   if (starsMatch?.[1]) {
-    const matches = starsMatch[1].match(/&#9733;|★|<span[^>]*>/g);
+    const matches = starsMatch[1].match(/&#9733;|★/g);
     starCount = matches ? matches.length : 0;
   }
 
@@ -189,10 +192,10 @@ async function fetchCodeChefStats(handle: string, forceFresh: boolean) {
   };
 }
 
-async function fetchGfgStats(handle: string, forceFresh: boolean) {
+async function fetchGfgStats(handle: string) {
   const res = await fetch(
     `https://www.geeksforgeeks.org/user/${encodeURIComponent(handle)}/`,
-    buildFetchInit(forceFresh)
+    createNoStoreInit({ Referer: "https://www.geeksforgeeks.org/" })
   );
   if (!res.ok) {
     throw new Error(`GFG HTTP ${res.status}`);
@@ -253,9 +256,7 @@ export async function getCachedCodingStats(): Promise<CodingStatsSnapshot> {
 
 export async function syncCodingStats(options?: {
   handles?: CodingHandlesInput;
-  forceFresh?: boolean;
 }): Promise<CodingStatsSnapshot> {
-  const forceFresh = options?.forceFresh ?? false;
   const baseline = await getCachedCodingStats();
 
   const leetcodeHandle =
@@ -268,13 +269,17 @@ export async function syncCodingStats(options?: {
     options?.handles?.gfg_handle?.trim() || baseline.gfg_handle;
 
   const [lcRes, cfRes, ccRes, gfgRes] = await Promise.allSettled([
-    fetchLeetCodeStats(leetcodeHandle, forceFresh),
-    fetchCodeforcesStats(codeforcesHandle, forceFresh),
-    fetchCodeChefStats(codechefHandle, forceFresh),
-    fetchGfgStats(gfgHandle, forceFresh),
+    fetchLeetCodeStats(leetcodeHandle),
+    fetchCodeforcesStats(codeforcesHandle),
+    fetchCodeChefStats(codechefHandle),
+    fetchGfgStats(gfgHandle),
   ]);
 
+  const nowIso = new Date().toISOString();
   const syncStatus: Record<string, string> = {};
+  const platforms: Record<string, { status: "live" | "cached"; error?: string }> =
+    {};
+
   const next: CodingStatsSnapshot = {
     ...baseline,
     id: 1,
@@ -282,14 +287,17 @@ export async function syncCodingStats(options?: {
     codeforces_handle: codeforcesHandle,
     codechef_handle: codechefHandle,
     gfg_handle: gfgHandle,
-    last_synced_at: new Date().toISOString(),
+    last_synced_at: nowIso,
+    lastSyncedAt: nowIso,
   };
 
   if (lcRes.status === "fulfilled") {
-    next.leetcode_solved = lcRes.value.leetcode_solved || baseline.leetcode_solved;
-    next.leetcode_easy = lcRes.value.leetcode_easy || baseline.leetcode_easy;
-    next.leetcode_medium = lcRes.value.leetcode_medium || baseline.leetcode_medium;
-    next.leetcode_hard = lcRes.value.leetcode_hard || baseline.leetcode_hard;
+    if (lcRes.value.leetcode_solved > 0) {
+      next.leetcode_solved = lcRes.value.leetcode_solved;
+      next.leetcode_easy = lcRes.value.leetcode_easy;
+      next.leetcode_medium = lcRes.value.leetcode_medium;
+      next.leetcode_hard = lcRes.value.leetcode_hard;
+    }
     if (lcRes.value.leetcode_rating > 0) {
       next.leetcode_rating = Math.max(
         lcRes.value.leetcode_rating,
@@ -299,9 +307,17 @@ export async function syncCodingStats(options?: {
     if (lcRes.value.leetcode_streak > 0) {
       next.leetcode_streak = lcRes.value.leetcode_streak;
     }
-    syncStatus.leetcode = "synced";
+    syncStatus.leetcode = "live";
+    platforms.leetcode = { status: "live" };
   } else {
     syncStatus.leetcode = "cached";
+    platforms.leetcode = {
+      status: "cached",
+      error:
+        lcRes.reason instanceof Error
+          ? lcRes.reason.message
+          : "LeetCode fetch failed",
+    };
   }
 
   if (cfRes.status === "fulfilled") {
@@ -312,9 +328,17 @@ export async function syncCodingStats(options?: {
       next.codeforces_rating = cfRes.value.codeforces_rating;
     }
     next.codeforces_rank = cfRes.value.codeforces_rank;
-    syncStatus.codeforces = "synced";
+    syncStatus.codeforces = "live";
+    platforms.codeforces = { status: "live" };
   } else {
     syncStatus.codeforces = "cached";
+    platforms.codeforces = {
+      status: "cached",
+      error:
+        cfRes.reason instanceof Error
+          ? cfRes.reason.message
+          : "Codeforces fetch failed",
+    };
   }
 
   if (ccRes.status === "fulfilled") {
@@ -327,9 +351,17 @@ export async function syncCodingStats(options?: {
     if (ccRes.value.codechef_stars) {
       next.codechef_stars = ccRes.value.codechef_stars;
     }
-    syncStatus.codechef = "synced";
+    syncStatus.codechef = "live";
+    platforms.codechef = { status: "live" };
   } else {
     syncStatus.codechef = "cached";
+    platforms.codechef = {
+      status: "cached",
+      error:
+        ccRes.reason instanceof Error
+          ? ccRes.reason.message
+          : "CodeChef fetch failed",
+    };
   }
 
   if (gfgRes.status === "fulfilled") {
@@ -339,9 +371,17 @@ export async function syncCodingStats(options?: {
     if (gfgRes.value.gfg_score !== undefined) {
       next.gfg_score = gfgRes.value.gfg_score;
     }
-    syncStatus.gfg = "synced";
+    syncStatus.gfg = "live";
+    platforms.gfg = { status: "live" };
   } else {
     syncStatus.gfg = "cached";
+    platforms.gfg = {
+      status: "cached",
+      error:
+        gfgRes.reason instanceof Error
+          ? gfgRes.reason.message
+          : "GFG fetch failed",
+    };
   }
 
   next.total_dsa_solved =
@@ -350,12 +390,41 @@ export async function syncCodingStats(options?: {
     next.codechef_solved +
     next.gfg_solved;
   next.sync_status = syncStatus;
+  next.platforms = platforms;
 
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient) {
-    await adminClient
-      .from("coding_stats_cache")
-      .upsert(next, { onConflict: "id" });
+  try {
+    const adminClient = createSupabaseAdminClient();
+    if (adminClient) {
+      const dbRow = {
+        id: next.id,
+        leetcode_handle: next.leetcode_handle,
+        codeforces_handle: next.codeforces_handle,
+        codechef_handle: next.codechef_handle,
+        gfg_handle: next.gfg_handle,
+        leetcode_solved: next.leetcode_solved,
+        leetcode_easy: next.leetcode_easy,
+        leetcode_medium: next.leetcode_medium,
+        leetcode_hard: next.leetcode_hard,
+        leetcode_rating: next.leetcode_rating,
+        leetcode_streak: next.leetcode_streak,
+        codeforces_solved: next.codeforces_solved,
+        codeforces_rating: next.codeforces_rating,
+        codeforces_rank: next.codeforces_rank,
+        codechef_solved: next.codechef_solved,
+        codechef_rating: next.codechef_rating,
+        codechef_stars: next.codechef_stars,
+        gfg_solved: next.gfg_solved,
+        gfg_score: next.gfg_score,
+        total_dsa_solved: next.total_dsa_solved,
+        last_synced_at: next.last_synced_at,
+        sync_status: next.sync_status,
+      };
+      await adminClient
+        .from("coding_stats_cache")
+        .upsert(dbRow, { onConflict: "id" });
+    }
+  } catch {
+    // Graceful fallback if coding_stats_cache table is not yet created
   }
 
   return next;

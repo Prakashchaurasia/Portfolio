@@ -63,8 +63,14 @@ export function StatsEditor({
       }
 
       onCodingStatsChange(payload);
+      const syncedAt = payload.lastSyncedAt ?? payload.last_synced_at;
+      const platformSummary = payload.platforms
+        ? Object.entries(payload.platforms)
+            .map(([k, v]) => `${k}:${v.status}`)
+            .join(" · ")
+        : `LC:${payload.sync_status?.leetcode ?? "cached"}`;
       setSyncFeedback(
-        `Synced at ${new Date(payload.last_synced_at).toLocaleTimeString()} · Total DSA: ${payload.total_dsa_solved}+`
+        `Synced at ${new Date(syncedAt).toLocaleTimeString()} · ${platformSummary} · Total DSA: ${payload.total_dsa_solved}+`
       );
     } catch (err) {
       setSyncFeedback(
@@ -153,7 +159,9 @@ export function StatsEditor({
           </div>
           <span className="font-mono text-[11px] text-[#A8C5FF]/70">
             Last synced:{" "}
-            {new Date(codingStats.last_synced_at).toLocaleString()}
+            {new Date(
+              codingStats.lastSyncedAt ?? codingStats.last_synced_at
+            ).toLocaleString()}
           </span>
         </div>
 

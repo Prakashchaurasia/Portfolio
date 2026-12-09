@@ -8,13 +8,18 @@ import {
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-export async function GET() {
-  const snapshot = await syncCodingStats({ forceFresh: false });
+export async function GET(request: NextRequest) {
+  const refresh = request.nextUrl.searchParams.get("refresh") === "1";
+  const snapshot = await syncCodingStats();
+
   return NextResponse.json(snapshot, {
     headers: {
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200",
+      "Cache-Control": refresh
+        ? "no-store, max-age=0"
+        : "no-store, must-revalidate",
     },
   });
 }
@@ -29,7 +34,6 @@ export async function POST(request: NextRequest) {
     handles = undefined;
   }
 
-  // If Supabase Auth is configured, ensure only authorized admins can push handle updates
   if (isSupabaseServerConfigured()) {
     const serverSupabase = await createSupabaseServerClient();
     const {
@@ -57,6 +61,10 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const snapshot = await syncCodingStats({ handles, forceFresh: true });
-  return NextResponse.json(snapshot);
+  const snapshot = await syncCodingStats({ handles });
+  return NextResponse.json(snapshot, {
+    headers: {
+      "Cache-Control": "no-store, max-age=0",
+    },
+  });
 }

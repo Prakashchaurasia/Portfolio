@@ -1,10 +1,17 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Activity, ArrowUpRight, ShieldAlert, Terminal } from "lucide-react";
+import { Activity, ArrowUpRight, ShieldAlert, Sparkles, Terminal } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { CodingStatsSnapshot } from "@/lib/supabase/types";
+import {
+  ProjectShowcaseModal,
+  type ProjectShowcasePayload,
+} from "@/components/ui/ProjectShowcaseModal";
+import type {
+  CodingStatsSnapshot,
+  FeaturedProjectItem,
+} from "@/lib/supabase/types";
 import type { FeaturedProjectsProps } from "./types";
 
 const HEATMAP_SERVICES = ["Auth", "Ledger", "Edge", "Billing", "Worker"];
@@ -188,101 +195,136 @@ function PipelinePreview({
 }: {
   codingStats: CodingStatsSnapshot;
 }) {
+  const [mode, setMode] = useState<"before" | "after">("before");
   const [showHint, setShowHint] = useState(false);
-  const [topic, setTopic] = useState<"DP" | "Graphs" | "Trees">("DP");
 
-  const topicDetails: Record<
-    "DP" | "Graphs" | "Trees",
-    {
-      mastery: number;
-      detected: string;
-      optimal: string;
-      hint: string;
-    }
-  > = {
-    DP: {
-      mastery: 78,
-      detected: "O(2^n) Recursion",
-      optimal: "O(n) Tabulation",
-      hint: "Cache overlapping subproblems in dp[i] using bottom-up state transition.",
-    },
-    Graphs: {
-      mastery: 72,
-      detected: "O(V·E) Repeated DFS",
-      optimal: "O((V+E) log V) Dijkstra",
-      hint: "Track visited states in a min-heap priority queue to avoid redundant relaxations.",
-    },
-    Trees: {
-      mastery: 85,
-      detected: "O(n²) Subtree Recount",
-      optimal: "O(n) Post-order DFS",
-      hint: "Return height and diameter tuple upward in a single post-order traversal.",
-    },
-  };
+  const isOptimized = mode === "after";
 
-  const current = topicDetails[topic];
+  const beforeLines = [
+    "vector<int> twoSum(vector<int>& nums, int target) {",
+    "  for (int i = 0; i < nums.size(); i++) {",
+    "    for (int j = i + 1; j < nums.size(); j++) { // ⚠ O(N²) Bottleneck",
+    "      if (nums[i] + nums[j] == target) return {i, j};",
+    "    }",
+    "  }",
+    "  return {};",
+    "}",
+  ];
+
+  const afterLines = [
+    "vector<int> twoSum(vector<int>& nums, int target) {",
+    "  unordered_map<int, int> seen; // ✓ Single-Pass Hash Lookup",
+    "  for (int i = 0; i < nums.size(); i++) {",
+    "    int need = target - nums[i];",
+    "    if (seen.count(need)) return {seen[need], i};",
+    "    seen[nums[i]] = i;",
+    "  }",
+    "  return {};",
+    "}",
+  ];
+
+  const lines = isOptimized ? afterLines : beforeLines;
 
   return (
     <div className="rounded-2xl border border-[#A8C5FF]/15 bg-[#060B19] p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#A8C5FF]/10">
         <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#A8C5FF]">
           <Terminal className="h-3.5 w-3.5 text-[#1D5BFF]" />
-          CodeMedic Complexity &amp; DSA Diagnostic
+          CodeMedic Complexity Sandbox
         </span>
-        <div className="flex gap-1">
-          {(["DP", "Graphs", "Trees"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTopic(t)}
-              className={`rounded-md px-2 py-0.5 font-mono text-[10px] transition ${
-                topic === t
-                  ? "bg-[#1D5BFF] text-white"
-                  : "bg-[#0C1429] text-[#A8C5FF]/70 hover:text-white"
-              }`}
-            >
-              {t}
-            </button>
-          ))}
+
+        {/* Before vs After Toggle */}
+        <div className="flex gap-1 rounded-lg bg-[#0C1429] p-1">
+          <button
+            type="button"
+            onClick={() => setMode("before")}
+            className={`rounded-md px-2.5 py-1 font-mono text-[10px] transition ${
+              !isOptimized
+                ? "bg-amber-500/20 text-amber-300 border border-amber-400/40"
+                : "text-[#A8C5FF]/70 hover:text-white"
+            }`}
+          >
+            Before: Brute Force O(N²)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("after")}
+            className={`rounded-md px-2.5 py-1 font-mono text-[10px] transition ${
+              isOptimized
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                : "text-[#A8C5FF]/70 hover:text-white"
+            }`}
+          >
+            After: Optimized O(N)
+          </button>
         </div>
       </div>
 
-      {/* Complexity Comparison Badges */}
-      <div className="mt-4 grid grid-cols-2 gap-2.5 font-mono text-xs">
-        <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2">
-          <span className="block text-[10px] text-rose-300/80">
-            BRUTE FORCE DETECTED
-          </span>
-          <span className="text-rose-200 font-semibold">{current.detected}</span>
-        </div>
-        <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2">
-          <span className="block text-[10px] text-emerald-300/80">
-            TARGET OPTIMAL
-          </span>
-          <span className="text-emerald-200 font-semibold">{current.optimal}</span>
-        </div>
-      </div>
+      {/* C++ Code Frame with Animated AI Diagnostic Scan Line */}
+      <div className="relative mt-4 overflow-hidden rounded-xl border border-[#A8C5FF]/15 bg-[#030712] p-3.5 font-mono text-[11px] leading-relaxed">
+        <motion.div
+          key={mode}
+          initial={{ top: "0%", opacity: 0.9 }}
+          animate={{ top: ["0%", "100%"], opacity: [0.9, 0.9, 0] }}
+          transition={{ duration: 0.95, ease: "easeInOut" }}
+          className={`pointer-events-none absolute inset-x-0 h-0.5 z-10 ${
+            isOptimized
+              ? "bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_16px_#34D399]"
+              : "bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_16px_#FBBF24]"
+          }`}
+        />
 
-      {/* Weak-Topic Mastery Bars */}
-      <div className="mt-4 space-y-2">
-        {[
-          { label: "Dynamic Programming", pct: 78 },
-          { label: "Graph Algorithms", pct: 72 },
-          { label: "Trees & Traversals", pct: 85 },
-        ].map((bar) => (
-          <div key={bar.label} className="space-y-1">
-            <div className="flex justify-between font-mono text-[10px] text-[#A8C5FF]/80">
-              <span>{bar.label}</span>
-              <span>{bar.pct}%</span>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-[#0C1429] overflow-hidden">
+        <div className="space-y-0.5 overflow-x-auto">
+          {lines.map((line, idx) => {
+            const isFlagged = !isOptimized && idx === 2;
+            const isOptimalLine = isOptimized && (idx === 1 || idx === 4);
+            return (
               <div
-                className="h-full rounded-full bg-[#1D5BFF]"
-                style={{ width: `${bar.pct}%` }}
-              />
-            </div>
-          </div>
-        ))}
+                key={idx}
+                className={`flex gap-3 rounded px-1.5 py-0.5 whitespace-pre ${
+                  isFlagged
+                    ? "bg-amber-500/15 text-amber-200"
+                    : isOptimalLine
+                    ? "bg-emerald-500/12 text-emerald-200"
+                    : "text-[#F5F5F0]/80"
+                }`}
+              >
+                <span className="select-none text-[#A8C5FF]/35 w-4 text-right">
+                  {idx + 1}
+                </span>
+                <span>{line}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Dynamic Time / Space Complexity Flip Badges */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 font-mono text-xs">
+        <div
+          className={`rounded-xl border px-3 py-2 transition-colors ${
+            isOptimized
+              ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
+              : "border-amber-400/35 bg-amber-500/10 text-amber-200"
+          }`}
+        >
+          <span className="block text-[10px] opacity-80">TIME COMPLEXITY</span>
+          <span className="font-semibold">
+            {isOptimized ? "O(N) · Optimal Hash" : "O(N²) · Nested Loop"}
+          </span>
+        </div>
+        <div
+          className={`rounded-xl border px-3 py-2 transition-colors ${
+            isOptimized
+              ? "border-[#1D5BFF]/45 bg-[#1D5BFF]/15 text-[#A8C5FF]"
+              : "border-amber-400/30 bg-amber-500/10 text-amber-200"
+          }`}
+        >
+          <span className="block text-[10px] opacity-80">SPACE COMPLEXITY</span>
+          <span className="font-semibold">
+            {isOptimized ? "O(N) · Aux Map" : "O(1) · High CPU Cost"}
+          </span>
+        </div>
       </div>
 
       {/* Benchmark + On-Demand Hint Toggle */}
@@ -302,17 +344,46 @@ function PipelinePreview({
 
       {showHint && (
         <div className="mt-3 rounded-xl border border-[#1D5BFF]/40 bg-[#1D5BFF]/10 px-3 py-2 text-xs text-[#F5F5F0]/90">
-          {current.hint}
+          {isOptimized
+            ? "Single-pass unordered_map reduces 10⁸ operations on N=10⁴ down to ~10⁴ constant-time lookups."
+            : "Nested loop j = i + 1 triggers TLE above N = 10⁴. Index visited values in a hash map to eliminate the inner scan."}
         </div>
       )}
     </div>
   );
 }
 
+function toFeaturedShowcasePayload(
+  project: FeaturedProjectItem
+): ProjectShowcasePayload {
+  const fallbackDive = {
+    badge: project.tagline,
+    problem_vision: project.problem_summary,
+    architecture_summary: `Engineered using ${(project.tech_stack ?? []).join(", ")} with modular state management and scalable backend integrations.`,
+    tech_stack: project.tech_stack ?? [],
+    features: [project.problem_summary],
+    my_role_takeaways: [
+      `Architected and built ${project.title} end-to-end.`,
+    ],
+    github_url: project.github_url,
+    live_url: project.live_url,
+  };
+
+  return {
+    title: project.title,
+    category: project.tagline || "Code Project",
+    summary: project.problem_summary,
+    deepDive: project.deep_dive ?? fallbackDive,
+  };
+}
+
 export function FeaturedProjects({
   projects,
   codingStats,
 }: FeaturedProjectsProps) {
+  const [modalProject, setModalProject] =
+    useState<ProjectShowcasePayload | null>(null);
+
   if (!projects || projects.length === 0) return null;
 
   return (
@@ -328,20 +399,27 @@ export function FeaturedProjects({
           <h2 className="mt-3 font-serif text-4xl sm:text-6xl tracking-tight">
             Interactive systems <em className="italic text-[#A8C5FF]">under the hood</em>
           </h2>
+          <p className="mt-3 text-sm text-[#A8C5FF]/70">
+            Test the live sandboxes or click any project card to launch its full 3D architecture breakdown.
+          </p>
         </div>
 
         <div className="mt-14 space-y-10">
           {projects.map((project, idx) => (
             <motion.article
               key={project.id}
+              onClick={() => setModalProject(toFeaturedShowcasePayload(project))}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6, delay: idx * 0.06 }}
-              className="grid grid-cols-1 items-center gap-8 rounded-[2rem] border border-[#A8C5FF]/15 bg-[#0C1429]/90 p-6 sm:p-10 lg:grid-cols-12"
+              className="grid cursor-pointer grid-cols-1 items-center gap-8 rounded-[2rem] border border-[#A8C5FF]/15 bg-[#0C1429]/90 p-6 sm:p-10 transition-colors hover:border-[#1D5BFF]/60 lg:grid-cols-12"
             >
               {/* Interactive UI Preview Panel */}
-              <div className="lg:col-span-6">
+              <div
+                className="lg:col-span-6"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {project.preview_type === "image" && project.preview_image_url ? (
                   <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-[#A8C5FF]/15 bg-[#060B19]">
                     <Image
@@ -386,13 +464,26 @@ export function FeaturedProjects({
                   </div>
                 </div>
 
-                {/* GitHub / Live Links */}
-                <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-[#A8C5FF]/10 pt-6">
+                {/* GitHub / Live / 3D Modal Links */}
+                <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#A8C5FF]/10 pt-6">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setModalProject(toFeaturedShowcasePayload(project));
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#1D5BFF] px-5 py-2 text-xs font-mono uppercase tracking-wider text-[#F5F5F0] transition hover:bg-[#3770FF]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Explore 3D Breakdown</span>
+                  </button>
+
                   {project.github_url && (
                     <a
                       href={project.github_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-2 rounded-full border border-[#A8C5FF]/25 px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#F5F5F0] transition hover:border-[#1D5BFF] hover:bg-[#1D5BFF]/20"
                     >
                       <svg
@@ -411,7 +502,8 @@ export function FeaturedProjects({
                       href={project.live_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#1D5BFF] px-5 py-2 text-xs font-mono uppercase tracking-wider text-[#F5F5F0] transition hover:bg-[#3770FF]"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#A8C5FF]/25 px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#A8C5FF] transition hover:border-[#A8C5FF] hover:text-white"
                     >
                       <span>Live Deployment</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -423,6 +515,11 @@ export function FeaturedProjects({
           ))}
         </div>
       </div>
+
+      <ProjectShowcaseModal
+        project={modalProject}
+        onClose={() => setModalProject(null)}
+      />
     </section>
   );
 }

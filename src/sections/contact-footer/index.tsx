@@ -41,9 +41,12 @@ export function ContactFooter({
     else setInternalOpen(false);
   };
 
+  const contactEmail =
+    profile.contact_email?.trim() || "prakash953449@gmail.com";
+
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(profile.contact_email);
+      await navigator.clipboard.writeText(contactEmail);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -134,10 +137,18 @@ export function ContactFooter({
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>{profile.contact_email}</span>
+                  <span>{contactEmail}</span>
                 </>
               )}
             </button>
+
+            <a
+              href={`mailto:${contactEmail}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#A8C5FF]/20 px-5 py-4 font-mono text-xs text-[#F5F5F0]/80 transition hover:border-[#1D5BFF] hover:text-white"
+            >
+              <span>Email Directly</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
 

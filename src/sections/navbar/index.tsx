@@ -15,7 +15,12 @@ const NAV_ITEMS: NavItem[] = [
   { id: "contact", label: "Contact", href: "#contact" },
 ];
 
-export function Navbar({ monogram, fullName, onOpenContact }: NavbarProps) {
+export function Navbar({
+  monogram,
+  fullName,
+  onOpenContact,
+  onOpenCommandPalette,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("about");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -119,6 +124,16 @@ export function Navbar({ monogram, fullName, onOpenContact }: NavbarProps) {
         </ul>
 
         <div className="flex items-center gap-2">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title="Open Command Palette (Ctrl+K)"
+              className="inline-flex items-center gap-1 rounded-full border border-[#A8C5FF]/25 bg-[#0C1429]/80 px-2.5 py-1.5 font-mono text-[11px] text-[#A8C5FF] transition hover:border-[#1D5BFF] hover:text-white"
+            >
+              <span>⌘K</span>
+            </button>
+          )}
           <Link
             href="/admin"
             className="hidden sm:inline-flex items-center rounded-full border border-[#A8C5FF]/20 px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[#A8C5FF]/80 transition hover:border-[#A8C5FF]/50 hover:text-[#F5F5F0]"

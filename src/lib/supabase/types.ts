@@ -44,6 +44,17 @@ export interface StatMetric {
   display_order: number;
 }
 
+export interface ProjectDeepDive {
+  badge: string;
+  problem_vision: string;
+  architecture_summary: string;
+  tech_stack: string[];
+  features: string[];
+  my_role_takeaways: string[];
+  github_url?: string;
+  live_url?: string;
+}
+
 export interface SelectedWorkItem {
   id: string;
   title: string;
@@ -55,6 +66,7 @@ export interface SelectedWorkItem {
   client_name: string;
   year: string;
   impact_metric: string;
+  deep_dive?: ProjectDeepDive | null;
   display_order: number;
 }
 
@@ -70,6 +82,7 @@ export interface FeaturedProjectItem {
   live_url: string;
   preview_type: ProjectPreviewType;
   preview_image_url: string | null;
+  deep_dive?: ProjectDeepDive | null;
   display_order: number;
 }
 
@@ -155,7 +168,15 @@ export interface CodingStatsSnapshot {
   gfg_score: number;
   total_dsa_solved: number;
   last_synced_at: string;
+  lastSyncedAt?: string;
   sync_status: Record<string, string>;
+  platforms?: Record<
+    string,
+    {
+      status: "live" | "cached";
+      error?: string;
+    }
+  >;
 }
 
 export interface PortfolioData {
