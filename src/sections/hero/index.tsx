@@ -12,6 +12,7 @@ import {
   Award,
   Code2,
   Cpu,
+  FileText,
   Layers,
   Terminal,
 } from "lucide-react";
@@ -20,7 +21,7 @@ import { useState, type MouseEvent } from "react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import type { HeroProps } from "./types";
 
-export function Hero({ profile, codingStats }: HeroProps) {
+export function Hero({ profile, codingStats, onOpenResume }: HeroProps) {
   const [imgError, setImgError] = useState(false);
   const portraitSrc = profile.hero_portrait_url || "/images/prakash-hero.png";
 
@@ -88,7 +89,7 @@ export function Hero({ profile, codingStats }: HeroProps) {
     },
     {
       tag: "SRCAS HACKATHON 3.0",
-      title: "Team T064 · Coimbatore",
+      title: "Team Fourier · Coimbatore",
       metric: "National Finals",
       detail: "Built & demoed HealthOS with FastAPI + Supabase",
       accent: "#2563EB",
@@ -319,12 +320,14 @@ export function Hero({ profile, codingStats }: HeroProps) {
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </MagneticButton>
 
-              <a
-                href="#journey"
+              <button
+                type="button"
+                onClick={onOpenResume}
                 className="inline-flex items-center gap-2 rounded-full border border-[#A8C5FF]/25 bg-[#060B19]/70 px-6 py-3.5 text-sm font-medium text-[#A8C5FF] backdrop-blur-md transition hover:border-[#A8C5FF] hover:text-[#F5F5F0]"
               >
-                <span>Explore Journey</span>
-              </a>
+                <FileText className="h-4 w-4" />
+                <span>View Resume</span>
+              </button>
             </div>
           </motion.div>
 

@@ -32,6 +32,7 @@ export interface ProfileSettings {
   contact_headline: string;
   contact_subtext: string;
   contact_email: string;
+  resume_url?: string | null;
   social_links: SocialLinks;
   updated_at?: string;
 }

@@ -18,25 +18,30 @@ export function ProfileEditor({
   const [form, setForm] = useState<ProfileSettings>(initialProfile);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<
-    "hero_portrait_url" | "about_portrait_url" | null
+    "hero_portrait_url" | "about_portrait_url" | "resume_url" | null
   >(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const handleUpload = async (
     event: ChangeEvent<HTMLInputElement>,
-    field: "hero_portrait_url" | "about_portrait_url"
+    field: "hero_portrait_url" | "about_portrait_url" | "resume_url"
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
     setUploadingField(field);
     setFeedback(null);
     try {
-      const publicUrl = await uploadPortfolioMedia(file, "portraits");
+      const folder = field === "resume_url" ? "resume" : "portraits";
+      const publicUrl = await uploadPortfolioMedia(file, folder);
       setForm((prev) => ({ ...prev, [field]: publicUrl }));
-      setFeedback("Portrait uploaded to portfolio-media bucket. Save changes to persist.");
+      setFeedback(
+        field === "resume_url"
+          ? "Resume PDF uploaded to portfolio-media bucket. Save Profile to publish."
+          : "Portrait uploaded to portfolio-media bucket. Save changes to persist."
+      );
     } catch (err) {
       setFeedback(
-        err instanceof Error ? err.message : "Failed to upload image."
+        err instanceof Error ? err.message : "Failed to upload file."
       );
     } finally {
       setUploadingField(null);
@@ -347,6 +352,38 @@ export function ProfileEditor({
           }
           className="w-full rounded-xl border border-[#A8C5FF]/20 bg-[#060B19] px-4 py-2.5 text-sm text-[#F5F5F0]"
         />
+      </div>
+
+      {/* Resume PDF URL & Upload */}
+      <div className="rounded-2xl border border-[#A8C5FF]/15 bg-[#060B19] p-4 space-y-3">
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#A8C5FF]">
+          Resume PDF URL
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="text"
+            value={form.resume_url ?? ""}
+            onChange={(e) =>
+              setForm({ ...form, resume_url: e.target.value || null })
+            }
+            placeholder="/resume/Prakash_Kumar_Resume.pdf"
+            className="flex-1 rounded-xl border border-[#A8C5FF]/20 bg-[#0C1429] px-3 py-2 text-xs text-[#F5F5F0]"
+          />
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#A8C5FF]/25 px-3.5 py-2 text-xs text-[#A8C5FF] hover:border-[#1D5BFF]">
+            {uploadingField === "resume_url" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Upload className="h-3.5 w-3.5" />
+            )}
+            <span>Upload PDF</span>
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => handleUpload(e, "resume_url")}
+              className="hidden"
+            />
+          </label>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

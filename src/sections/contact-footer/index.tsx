@@ -16,6 +16,7 @@ export function ContactFooter({
   isModalOpen: controlledOpen,
   onOpenModal,
   onCloseModal,
+  onReplayIntro,
 }: ContactFooterProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -214,6 +215,15 @@ export function ContactFooter({
               >
                 X / Twitter <ArrowUpRight className="h-3 w-3" />
               </a>
+            )}
+            {onReplayIntro && (
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="text-[#F5F5F0]/55 hover:text-[#A8C5FF] uppercase"
+              >
+                Replay Intro
+              </button>
             )}
             <Link
               href="/admin"

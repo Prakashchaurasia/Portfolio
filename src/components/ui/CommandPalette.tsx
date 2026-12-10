@@ -7,6 +7,7 @@ import {
   Code2,
   Compass,
   Copy,
+  FileText,
   Search,
   Settings,
   Terminal,
@@ -22,6 +23,7 @@ interface CommandPaletteProps {
   isOpen: boolean;
   onOpen: () => void;
   onClose: () => void;
+  onOpenResume?: () => void;
 }
 
 interface CommandItem {
@@ -39,6 +41,7 @@ export function CommandPalette({
   isOpen,
   onOpen,
   onClose,
+  onOpenResume,
 }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -142,6 +145,14 @@ export function CommandPalette({
         run: () => scrollToSection("#journey"),
       },
       {
+        id: "nav-certificates",
+        group: "Navigate",
+        label: "Certificates",
+        hint: "Verified Credentials & Milestones",
+        icon: <Compass className="h-4 w-4 text-[#A8C5FF]" />,
+        run: () => scrollToSection("#certifications"),
+      },
+      {
         id: "nav-contact",
         group: "Navigate",
         label: "Contact",
@@ -182,6 +193,17 @@ export function CommandPalette({
         run: () => openExternal(codechefUrl),
       },
       {
+        id: "act-resume",
+        group: "Actions",
+        label: "View / Download Resume",
+        hint: "Structured summary & PDF preview",
+        icon: <FileText className="h-4 w-4 text-[#38BDF8]" />,
+        run: () => {
+          onClose();
+          onOpenResume?.();
+        },
+      },
+      {
         id: "act-email",
         group: "Actions",
         label: "Copy Email",
@@ -201,7 +223,7 @@ export function CommandPalette({
         },
       },
     ];
-  }, [codingStats, onClose, profile, router]);
+  }, [codingStats, onClose, onOpenResume, profile, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

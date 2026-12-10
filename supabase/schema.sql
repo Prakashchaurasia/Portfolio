@@ -78,6 +78,7 @@ create table if not exists public.profile_settings (
   contact_headline text not null default 'Have an idea? Let''s build it calmly.',
   contact_subtext text not null default 'Open to software engineering internships, hackathon collaborations, AI product builds, and full-stack engineering roles.',
   contact_email text not null default 'prakash953449@gmail.com',
+  resume_url text default '/resume/Prakash_Kumar_Resume.pdf',
   social_links jsonb not null default '{
     "github": "https://github.com/Prakashchaurasia",
     "leetcode": "https://leetcode.com/u/Prakash30012006/",

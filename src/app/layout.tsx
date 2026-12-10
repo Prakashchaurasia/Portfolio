@@ -4,6 +4,7 @@ import {
   Instrument_Serif,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
+  Trade_Winds,
 } from "next/font/google";
 import "./globals.css";
 
@@ -32,6 +33,12 @@ const greatVibes = Great_Vibes({
   weight: "400",
 });
 
+const tradeWinds = Trade_Winds({
+  variable: "--font-trade-winds",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: "Prakash Kumar — Software & Full-Stack AI Developer",
   description:
@@ -46,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${greatVibes.variable}`}
+      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${greatVibes.variable} ${tradeWinds.variable}`}
     >
       <body className="min-h-screen bg-[#060B19] text-[#F5F5F0] font-sans antialiased">
         {children}

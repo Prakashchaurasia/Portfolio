@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { CommandPalette } from "@/components/ui/CommandPalette";
+import { IntroPreloader } from "@/components/ui/IntroPreloader";
+import { ResumeModal } from "@/components/ui/ResumeModal";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import type { CodingStatsSnapshot, PortfolioData } from "@/lib/supabase/types";
 import { About } from "@/sections/about";
@@ -22,9 +24,38 @@ interface PortfolioExperienceProps {
 export function PortfolioExperience({ data }: PortfolioExperienceProps) {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [resumeModalOpen, setResumeModalOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [introKey, setIntroKey] = useState(0);
   const [codingStats, setCodingStats] = useState<CodingStatsSnapshot>(
     data.codingStats
   );
+
+  useEffect(() => {
+    try {
+      const seen = sessionStorage.getItem("portfolio_intro_seen") === "1";
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (seen || reduced) {
+        const id = window.setTimeout(() => setShowIntro(false), 0);
+        return () => window.clearTimeout(id);
+      }
+    } catch {
+      // Proceed with intro if sessionStorage is restricted
+    }
+  }, []);
+
+  const handleReplayIntro = () => {
+    try {
+      sessionStorage.removeItem("portfolio_intro_seen");
+    } catch {
+      // Ignore
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setIntroKey((k) => k + 1);
+    setShowIntro(true);
+  };
 
   useEffect(() => {
     let active = true;
@@ -45,6 +76,13 @@ export function PortfolioExperience({ data }: PortfolioExperienceProps) {
 
   return (
     <SmoothScroll>
+      {showIntro && (
+        <IntroPreloader
+          key={introKey}
+          onComplete={() => setShowIntro(false)}
+        />
+      )}
+
       <Navbar
         monogram={data.profile.monogram}
         fullName={data.profile.full_name}
@@ -53,7 +91,11 @@ export function PortfolioExperience({ data }: PortfolioExperienceProps) {
       />
 
       <main>
-        <Hero profile={data.profile} codingStats={codingStats} />
+        <Hero
+          profile={data.profile}
+          codingStats={codingStats}
+          onOpenResume={() => setResumeModalOpen(true)}
+        />
         <StatsArch
           stats={data.stats}
           archHeadline={data.profile.arch_headline}
@@ -76,6 +118,7 @@ export function PortfolioExperience({ data }: PortfolioExperienceProps) {
         isModalOpen={contactModalOpen}
         onOpenModal={() => setContactModalOpen(true)}
         onCloseModal={() => setContactModalOpen(false)}
+        onReplayIntro={handleReplayIntro}
       />
 
       <CommandPalette
@@ -84,6 +127,14 @@ export function PortfolioExperience({ data }: PortfolioExperienceProps) {
         isOpen={commandPaletteOpen}
         onOpen={() => setCommandPaletteOpen(true)}
         onClose={() => setCommandPaletteOpen(false)}
+        onOpenResume={() => setResumeModalOpen(true)}
+      />
+
+      <ResumeModal
+        isOpen={resumeModalOpen}
+        onClose={() => setResumeModalOpen(false)}
+        profile={data.profile}
+        codingStats={codingStats}
       />
     </SmoothScroll>
   );

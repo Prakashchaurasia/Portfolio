@@ -12,6 +12,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "projects", label: "Projects", href: "#projects" },
   { id: "skills", label: "Skills", href: "#skills" },
   { id: "journey", label: "Journey", href: "#journey" },
+  { id: "certifications", label: "Certificates", href: "#certifications" },
   { id: "contact", label: "Contact", href: "#contact" },
 ];
 

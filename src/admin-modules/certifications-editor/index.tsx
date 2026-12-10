@@ -1,8 +1,9 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Plus, Trash2, Upload } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { uploadPortfolioMedia } from "@/lib/supabase/storage";
 import type { CertificationItem } from "@/lib/supabase/types";
 
 interface CertificationsEditorProps {
@@ -16,10 +17,27 @@ export function CertificationsEditor({
 }: CertificationsEditorProps) {
   const [title, setTitle] = useState("");
   const [issuer, setIssuer] = useState("");
-  const [issuedYear, setIssuedYear] = useState("2025");
+  const [issuedYear, setIssuedYear] = useState("2026");
   const [credentialId, setCredentialId] = useState("");
   const [credentialUrl, setCredentialUrl] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const handleUploadCertificate = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setFeedback(null);
+    try {
+      const publicUrl = await uploadPortfolioMedia(file, "certificates");
+      setCredentialUrl(publicUrl);
+      setFeedback("Certificate file uploaded to portfolio-media bucket.");
+    } catch (err) {
+      setFeedback(
+        err instanceof Error ? err.message : "Failed to upload certificate."
+      );
+    }
+  };
 
   const handleAdd = async (event: FormEvent) => {
     event.preventDefault();
@@ -74,10 +92,10 @@ export function CertificationsEditor({
     <div className="space-y-6">
       <div className="border-b border-[#A8C5FF]/15 pb-4">
         <h2 className="font-serif text-3xl text-[#F5F5F0]">
-          Certifications ({items.length})
+          Certifications &amp; Achievements ({items.length})
         </h2>
         <p className="mt-1 text-sm text-[#A8C5FF]/75">
-          Updates both the editorial counter and the indexed credential accordion.
+          Updates the verified credential cards and modal verification links/images.
         </p>
       </div>
 
@@ -142,7 +160,7 @@ export function CertificationsEditor({
             type="text"
             value={issuedYear}
             onChange={(e) => setIssuedYear(e.target.value)}
-            placeholder="Year (e.g. 2025)"
+            placeholder="Year (e.g. 2026)"
             className="rounded-xl border border-[#A8C5FF]/20 bg-[#0C1429] px-3 py-2 text-sm text-[#F5F5F0]"
           />
           <input
@@ -155,12 +173,22 @@ export function CertificationsEditor({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <input
-            type="url"
+            type="text"
             value={credentialUrl}
             onChange={(e) => setCredentialUrl(e.target.value)}
-            placeholder="Verification URL (https://...)"
+            placeholder="Verification URL or uploaded certificate URL"
             className="flex-1 rounded-xl border border-[#A8C5FF]/20 bg-[#0C1429] px-3 py-2 text-sm text-[#F5F5F0]"
           />
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#A8C5FF]/25 px-3.5 py-2 text-xs text-[#A8C5FF] hover:border-[#1D5BFF]">
+            <Upload className="h-3.5 w-3.5" />
+            <span>Upload Certificate</span>
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              onChange={handleUploadCertificate}
+              className="hidden"
+            />
+          </label>
           <button
             type="submit"
             className="inline-flex items-center gap-2 rounded-full bg-[#1D5BFF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#3770FF]"

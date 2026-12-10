@@ -5,4 +5,5 @@ export interface ContactFooterProps {
   isModalOpen?: boolean;
   onOpenModal?: () => void;
   onCloseModal?: () => void;
+  onReplayIntro?: () => void;
 }
